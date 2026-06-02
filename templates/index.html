@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Resume Analyzer</title>
+
+    <!-- CSS from static folder -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="icon">
+
+        <h1>
+            Upload <span class="blue">Best</span><br>
+            & Build Your <span class="blue">Career</span>
+        </h1>
+
+        <p>
+            Create a professional resume that<br>
+            opens doors to your dream career.
+        </p>
+
+        <!-- Continue Button -->
+        <button class="btn" onclick="goToLogin()">Continue →</button>
+
+    </div>
+
+</div>
+
+<script>
+function goToLogin() {
+    window.location.href = "/login";
+}
+</script>
+
+</body>
+</html>

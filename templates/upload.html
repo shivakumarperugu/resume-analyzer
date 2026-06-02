@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Upload Resume</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue: #2563EB; --blue-light: #3B82F6; --green: #22C55E;
+      --red: #EF4444; --bg: #EEF2FF; --card: #FFFFFF;
+      --text: #1E293B; --muted: #94A3B8; --border: #E2E8F0;
+    }
+    body { font-family: 'Outfit', sans-serif; background: var(--bg); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: var(--card); border-radius: 24px; padding: 40px 36px; width: 100%; max-width: 480px; box-shadow: 0 8px 40px rgba(37,99,235,0.10); }
+    h1 { font-size: 1.75rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    h1 span { color: var(--blue); display: block; }
+    .subtitle { color: var(--muted); font-size: 0.875rem; margin-top: 6px; }
+    .drop-zone { margin-top: 28px; border: 2px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: border-color 0.2s; position: relative; }
+    .drop-zone:hover { border-color: var(--blue); }
+    .drop-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+    .file-icon { font-size: 2rem; flex-shrink: 0; }
+    .file-info { flex: 1; min-width: 0; }
+    .file-name { font-weight: 600; font-size: 0.9rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-status { font-size: 0.75rem; color: var(--green); margin-top: 2px; }
+    .file-status.placeholder { color: var(--muted); }
+    .change-btn { color: var(--red); font-size: 0.85rem; font-weight: 600; white-space: nowrap; background: none; border: none; cursor: pointer; }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0 4px; color: var(--muted); font-size: 0.7rem; letter-spacing: 0.08em; font-weight: 600; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .input-group { margin-top: 14px; }
+    input[type="email"], input[type="password"] { width: 100%; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 12px; font-family: inherit; font-size: 0.95rem; color: var(--text); outline: none; transition: border-color 0.2s; background: #F8FAFC; }
+    input:focus { border-color: var(--blue); background: #fff; }
+    .input-group + .input-group { margin-top: 10px; }
+    .strength-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: 10px; }
+    .strength-item { font-size: 0.78rem; color: var(--muted); }
+    .strength-item::before { content: '○ '; }
+    .strength-item.ok { color: var(--green); }
+    .strength-item.ok::before { content: '✓ '; font-weight: 700; }
+    .submit-btn { margin-top: 22px; width: 100%; padding: 16px; background: var(--blue); color: #fff; border: none; border-radius: 14px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+    .submit-btn:hover { background: #1D4ED8; }
+    .submit-btn:active { transform: scale(0.98); }
+    /* Loading */
+    .loading-overlay { display: none; position: fixed; inset: 0; background: #D6E4F7; z-index: 999; align-items: center; justify-content: center; }
+    .loading-overlay.show { display: flex; }
+    .loader-card { background: #fff; border-radius: 28px; padding: 52px 48px; text-align: center; box-shadow: 0 12px 60px rgba(37,99,235,0.13); display: flex; flex-direction: column; align-items: center; min-width: 320px; }
+    .app-icon-wrap { position: relative; width: 80px; height: 80px; margin-bottom: 24px; }
+    .app-icon { width: 80px; height: 80px; background: linear-gradient(135deg,#2563EB 60%,#60A5FA); border-radius: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(37,99,235,0.25); }
+    .app-icon svg { animation: spin 1.2s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .notif-badge { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; background: #F97316; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+    .loader-title { font-size: 1.35rem; font-weight: 700; color: #1E293B; margin-bottom: 6px; }
+    .loader-sub { font-size: 0.9rem; color: #94A3B8; margin-bottom: 22px; min-height: 22px; transition: opacity 0.3s; }
+    .dots { display: flex; gap: 8px; }
+    .dot { width: 9px; height: 9px; background: #2563EB; border-radius: 50%; animation: bounce 1.2s ease-in-out infinite; }
+    .dot:nth-child(2) { animation-delay:.2s; background:#3B82F6; }
+    .dot:nth-child(3) { animation-delay:.4s; background:#93C5FD; }
+    @keyframes bounce { 0%,80%,100%{transform:translateY(0);opacity:.7} 40%{transform:translateY(-10px);opacity:1} }
+    .progress-wrap { margin-top: 20px; width: 100%; height: 4px; background: #E2E8F0; border-radius: 4px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg,#2563EB,#60A5FA); border-radius: 4px; transition: width 0.5s ease; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Upload your resume.<span>Land your next role.</span></h1>
+    <p class="subtitle">One file. Thousands of curated opportunities.</p>
+    <div class="drop-zone">
+      <input type="file" id="resumeFile" accept=".pdf,.doc,.docx" />
+      <div class="file-icon">📄</div>
+      <div class="file-info">
+        <div class="file-name" id="fileName">Click or drag your resume here</div>
+        <div class="file-status placeholder" id="fileStatus">PDF, DOC or DOCX accepted</div>
+      </div>
+      <button class="change-btn" type="button" onclick="document.getElementById('resumeFile').click()">Change</button>
+    </div>
+    <div class="divider">SECURE YOUR ACCOUNT</div>
+    <div class="input-group"><input type="email" id="emailInput" placeholder="Email address" /></div>
+    <div class="input-group"><input type="password" id="passInput" placeholder="Create password" oninput="checkStrength()" /></div>
+    <div class="input-group"><input type="password" id="confirmInput" placeholder="Confirm password" oninput="checkStrength()" /></div>
+    <div class="strength-grid">
+      <div class="strength-item" id="s-len">8+ characters</div>
+      <div class="strength-item" id="s-upper">Uppercase letter</div>
+      <div class="strength-item" id="s-num">Number</div>
+      <div class="strength-item" id="s-match">Passwords match</div>
+    </div>
+    <button class="submit-btn" onclick="handleSubmit()">Finish &amp; Analyze Resume →</button>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loader-card">
+      <div class="app-icon-wrap">
+        <div class="app-icon">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="15" stroke="rgba(255,255,255,0.3)" stroke-width="4"/>
+            <path d="M20 5 A15 15 0 0 1 35 20" stroke="white" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="notif-badge">🔔</div>
+      </div>
+      <div class="loader-title">Analysing your resume</div>
+      <div class="loader-sub" id="loaderSub">Building your AI profile...</div>
+      <div class="dots">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('resumeFile').addEventListener('change', function() {
+      const f = this.files[0];
+      if (f) {
+        document.getElementById('fileName').textContent = f.name;
+        document.getElementById('fileStatus').textContent = '✓ Ready to analyse';
+        document.getElementById('fileStatus').classList.remove('placeholder');
+      }
+    });
+
+    function checkStrength() {
+      const pw = document.getElementById('passInput').value;
+      const pw2 = document.getElementById('confirmInput').value;
+      tog('s-len', pw.length >= 8);
+      tog('s-upper', /[A-Z]/.test(pw));
+      tog('s-num', /[0-9]/.test(pw));
+      tog('s-match', pw === pw2 && pw.length > 0);
+    }
+    function tog(id, ok) { document.getElementById(id).classList.toggle('ok', ok); }
+
+    const steps = ['Building your AI profile...','Scanning skills & keywords...','Calculating ATS score...','Almost ready!'];
+
+    async function handleSubmit() {
+      const email   = document.getElementById('emailInput').value.trim();
+      const pass    = document.getElementById('passInput').value;
+      const confirm = document.getElementById('confirmInput').value;
+      const file    = document.getElementById('resumeFile').files[0];
+      if (!file)           return alert('Please select your resume file.');
+      if (!email)          return alert('Please enter your email.');
+      if (pass.length < 8) return alert('Password must be at least 8 characters.');
+      if (pass !== confirm) return alert('Passwords do not match.');
+
+      // Show loader
+      document.getElementById('loadingOverlay').classList.add('show');
+      let step = 0;
+      const iv = setInterval(() => {
+        step++;
+        if (step < steps.length) {
+          document.getElementById('loaderSub').textContent = steps[step];
+          document.getElementById('progressBar').style.width = (step / steps.length * 80) + '%';
+        }
+        if (step >= steps.length) clearInterval(iv);
+      }, 750);
+
+      try {
+        // Show error banner helper
+        function showError(msg) {
+          let e = document.getElementById("uploadError");
+          if (!e) {
+            e = document.createElement("div");
+            e.id = "uploadError";
+            e.style.cssText = "background:#FEF2F2;color:#DC2626;border:1.5px solid #FECACA;border-radius:10px;padding:10px 14px;font-size:0.82rem;font-weight:600;margin-bottom:14px;text-align:center;";
+            document.querySelector(".submit-btn").before(e);
+          }
+          e.textContent = msg;
+          e.style.display = "block";
+        }
+        const regRes = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password: pass })
+        });
+        const regData = await regRes.json();
+
+        // ✅ Block if email taken with different password
+        if (!regRes.ok && regData.wrong_password) {
+          document.getElementById('loadingOverlay').classList.remove('show');
+          showError('⚠️ This email is already registered. Please log in instead or use a different email.');
+          return;
+        }
+
+        const fd = new FormData();
+        fd.append('resume', file);
+        fd.append('email', email);
+        const res  = await fetch('/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+
+        // ✅ Save results for dashboard to read
+        localStorage.setItem('atsResult', JSON.stringify({
+          score:  data.ats_score,
+          skills: data.skills,
+          email:  data.email,
+          name:   file.name
+        }));
+
+        // ✅ Mark as logged in so login page skips to dashboard
+        localStorage.setItem('loggedInEmail', email);
+
+        clearInterval(iv);
+        document.getElementById('loaderSub').textContent = 'Done! Loading your results...';
+        document.getElementById('progressBar').style.width = '100%';
+        setTimeout(() => { window.location.href = '/dashboard'; }, 900);
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('loadingOverlay').classList.remove('show');
+        alert('Something went wrong. Please try again.');
+      }
+    }
+  </script>
+</body>
+</html>

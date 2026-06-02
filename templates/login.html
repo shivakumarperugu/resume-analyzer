@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — Your Resume Your Job</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #2563EB;
+      --blue-dark: #1D4ED8;
+      --blue-glow: rgba(37,99,235,0.16);
+      --green: #22C55E;
+      --red: #EF4444;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --bg: #EEF2FF;
+      --white: #FFFFFF;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    body::before {
+      width: 400px; height: 400px;
+      background: rgba(37,99,235,0.12);
+      top: -100px; right: -80px;
+    }
+    body::after {
+      width: 300px; height: 300px;
+      background: rgba(96,165,250,0.10);
+      bottom: -80px; left: -60px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      position: relative; z-index: 1;
+      background: var(--white);
+      border-radius: 28px;
+      padding: 44px 36px 40px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 12px 60px rgba(37,99,235,0.11), 0 2px 8px rgba(0,0,0,0.04);
+      animation: riseIn 0.55s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    /* ── ICON ── */
+    .icon-wrap {
+      width: 68px; height: 68px;
+      background: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 22px;
+      box-shadow: 0 8px 24px var(--blue-glow);
+      animation: float 3.5s ease-in-out infinite;
+    }
+
+    /* ── HEADING ── */
+    .logo { text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--blue); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+    h1 { text-align: center; font-size: 1.7rem; font-weight: 900; color: var(--text); letter-spacing: -0.02em; margin-bottom: 6px; }
+    .sub { text-align: center; font-size: 0.875rem; color: var(--muted); margin-bottom: 28px; line-height: 1.5; }
+
+    /* ── INPUTS ── */
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 6px; letter-spacing: 0.02em; }
+
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; pointer-events: none;
+    }
+    input[type="email"], input[type="password"] {
+      width: 100%;
+      padding: 13px 14px 13px 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #F8FAFC;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: var(--blue);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+    }
+    input.error { border-color: var(--red); }
+
+    /* ── FORGOT ── */
+    .forgot-row { text-align: right; margin-top: -6px; margin-bottom: 22px; }
+    .forgot-row a { font-size: 0.78rem; color: var(--blue); font-weight: 600; text-decoration: none; }
+    .forgot-row a:hover { text-decoration: underline; }
+
+    /* ── ERROR MSG ── */
+    .error-msg {
+      display: none;
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 1.5px solid #FECACA;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .error-msg.show { display: block; }
+
+    /* ── BUTTON ── */
+    .btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px var(--blue-glow);
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .btn::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent); pointer-events:none; }
+    .btn:hover  { transform: translateY(-2px); box-shadow: 0 10px 28px var(--blue-glow); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 20px 0;
+      color: var(--muted); font-size: 0.75rem; font-weight: 600;
+    }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    /* ── REGISTER LINK ── */
+    .register-row { text-align: center; font-size: 0.85rem; color: var(--muted); }
+    .register-row a { color: var(--blue); font-weight: 700; text-decoration: none; }
+    .register-row a:hover { text-decoration: underline; }
+
+    /* ── SPINNER ── */
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle; margin-right: 6px;
+    }
+
+    @keyframes riseIn { from{opacity:0;transform:translateY(28px) scale(0.97)} to{opacity:1;transform:none} }
+    @keyframes float  { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+    @keyframes spin   { to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+
+    <!-- Icon -->
+    <div class="icon-wrap">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+        <rect x="6" y="2" width="16" height="22" rx="3" stroke="white" stroke-width="2" fill="rgba(255,255,255,0.2)"/>
+        <line x1="10" y1="9"  x2="18" y2="9"  stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="10" y1="14" x2="18" y2="14" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="10" y1="19" x2="14" y2="19" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="25" cy="25" r="6" fill="white" opacity="0.9"/>
+        <path d="M22.5 25 L24.2 26.8 L27.5 23.5" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="logo">Your Resume Your Job</div>
+    <h1>Welcome Back!</h1>
+    <p class="sub">Sign in to view your ATS score<br>and resume analysis.</p>
+
+    <!-- Error message -->
+    <div class="error-msg" id="errorMsg">❌ Invalid email or password. Please try again.</div>
+
+    <!-- Email -->
+    <div class="field">
+      <label for="emailInput">Email Address</label>
+      <div class="input-wrap">
+        <span class="input-icon">📧</span>
+        <input type="email" id="emailInput" placeholder="you@example.com" />
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="field">
+      <label for="passInput">Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="passInput" placeholder="Enter your password" />
+      </div>
+    </div>
+
+    <div class="forgot-row"><a href="#">Forgot password?</a></div>
+
+    <button class="btn" id="loginBtn" onclick="handleLogin()">Sign In →</button>
+
+    <div class="divider">or</div>
+
+    <div class="register-row">
+      New here? <a href="/upload-page">Create an account</a>
+    </div>
+
+  </div>
+
+  <script>
+    // ✅ If already logged in (just registered), skip to dashboard directly
+    if (localStorage.getItem('loggedInEmail')) {
+      window.location.href = '/dashboard';
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+
+    async function handleLogin() {
+      const email = document.getElementById('emailInput').value.trim();
+      const pass  = document.getElementById('passInput').value;
+      const btn   = document.getElementById('loginBtn');
+      const err   = document.getElementById('errorMsg');
+
+      err.classList.remove('show');
+
+      if (!email || !pass) {
+        err.textContent = '⚠️ Please enter both email and password.';
+        err.classList.add('show');
+        return;
+      }
+
+      // Loading state
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Signing in...';
+
+      try {
+        const res  = await fetch('/login-check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password: pass })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          localStorage.setItem('loggedInEmail', email);
+          // Save email so dashboard knows who's logged in
+          localStorage.setItem('atsResult', JSON.stringify({
+            score:  data.ats_score,
+            skills: data.skills ? data.skills.split(', ').filter(Boolean) : [],
+            email:  email,
+            name:   'your resume'
+          }));
+          window.location.href = '/dashboard';
+        } else {
+          err.textContent = '❌ Invalid email or password. Please try again.';
+          err.classList.add('show');
+          document.getElementById('emailInput').classList.add('error');
+          document.getElementById('passInput').classList.add('error');
+          btn.disabled = false;
+          btn.innerHTML = 'Sign In →';
+        }
+      } catch (e) {
+        err.textContent = '⚠️ Something went wrong. Please try again.';
+        err.classList.add('show');
+        btn.disabled = false;
+        btn.innerHTML = 'Sign In →';
+      }
+    }
+
+    // Clear error styling on input
+    ['emailInput','passInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById(id).classList.remove('error');
+        document.getElementById('errorMsg').classList.remove('show');
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #f5f7fa, #e4ecf7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    text-align: center;
+}
+
+.card {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0px 10px 30px rgba(0,0,0,0.1);
+    width: 400px;
+    text-align: left; /* IMPORTANT for form alignment */
+}
+
+.icon {
+    width: 80px;
+    margin-bottom: 20px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+h1 {
+    font-size: 24px;
+    color: #222;
+    text-align: center;
+}
+
+.blue {
+    color: #2b6df6;
+}
+
+p {
+    color: #666;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* 🔹 Input Fields */
+.input-box {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 18px 0; /* spacing between fields */
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+/* 🔹 Labels */
+label {
+    font-size: 14px;
+    color: #333;
+}
+
+/* 🔹 Button */
+.btn {
+    background: linear-gradient(to right, #2b6df6, #1e90ff);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    width: 100%; /* full width button */
+    margin-top: 20px; /* pushes button down */
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
